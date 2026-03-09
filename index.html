@@ -1,0 +1,2741 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMETRIA — ศูนย์บัญชาการและควบคุมความปลอดภัย</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Sora:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════════════════════
+   CSS CUSTOM PROPERTIES
+   ═══════════════════════════════════════════════════════════ */
+        
+         :root {
+            --bg-primary: #08090d;
+            --bg-secondary: #0e1018;
+            --bg-card: #12141c;
+            --bg-card-hover: #181b26;
+            --accent: #00e5c7;
+            --accent-dim: #00e5c733;
+            --accent-glow: #00e5c766;
+            --accent-2: #7b61ff;
+            --accent-2-dim: #7b61ff33;
+            --accent-3: #ff6b6b;
+            --accent-3-dim: #ff6b6b33;
+            --accent-4: #ffd93d;
+            --accent-4-dim: #ffd93d33;
+            --text-primary: #e8eaf0;
+            --text-secondary: #8b8fa3;
+            --text-dim: #555770;
+            --border: #1e2030;
+            --border-active: #2a2d42;
+            --font-display: 'Noto Sans Thai', 'Sora', sans-serif;
+            --font-body: 'Noto Sans Thai', 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --slide-transition: 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        /* ═══════════════════════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════════════════════ */
+        
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   BACKGROUND ATMOSPHERE
+   ═══════════════════════════════════════════════════════════ */
+        
+        .atmosphere {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .atmosphere::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 20% 40%, #00e5c708 0%, transparent 70%), radial-gradient(ellipse 60% 80% at 80% 30%, #7b61ff06 0%, transparent 70%), radial-gradient(ellipse 50% 50% at 50% 90%, #ff6b6b04 0%, transparent 60%);
+        }
+        
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.15;
+            mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black, transparent);
+        }
+        
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-dim), transparent);
+            z-index: 1;
+            pointer-events: none;
+            animation: scanDown 8s linear infinite;
+            opacity: 0.4;
+        }
+        
+        @keyframes scanDown {
+            0% {
+                top: -3px;
+            }
+            100% {
+                top: 100vh;
+            }
+        }
+        /* ═══════════════════════════════════════════════════════════
+   NOISE TEXTURE
+   ═══════════════════════════════════════════════════════════ */
+        
+        .noise {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        /* ═══════════════════════════════════════════════════════════
+   TIMELINE SIDEBAR
+   ═══════════════════════════════════════════════════════════ */
+        
+        .timeline-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 64px;
+            height: 100vh;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            background: linear-gradient(180deg, transparent, #0e101820, transparent);
+            border-right: 1px solid var(--border);
+        }
+        
+        .timeline-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 1.5px solid var(--text-dim);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+        
+        .timeline-dot:hover {
+            border-color: var(--accent);
+            transform: scale(1.3);
+        }
+        
+        .timeline-dot.active {
+            border-color: var(--accent);
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow), 0 0 24px var(--accent-dim);
+            transform: scale(1.4);
+        }
+        
+        .timeline-dot.visited {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+        
+        .timeline-dot::after {
+            content: attr(data-label);
+            position: absolute;
+            left: 24px;
+            top: 50%;
+            transform: translateY(-50%);
+            white-space: nowrap;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            letter-spacing: 0.05em;
+        }
+        
+        .timeline-dot:hover::after {
+            opacity: 1;
+            color: var(--accent);
+        }
+        
+        .timeline-line {
+            width: 1px;
+            height: 12px;
+            background: var(--border);
+        }
+        /* ═══════════════════════════════════════════════════════════
+   TOP BAR
+   ═══════════════════════════════════════════════════════════ */
+        
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 64px;
+            right: 0;
+            height: 48px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            background: linear-gradient(180deg, var(--bg-primary), transparent);
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .top-bar-logo {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.3em;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+        
+        .slide-counter {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+        }
+        
+        .slide-counter .current-num {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   BOTTOM CONTROLS
+   ═══════════════════════════════════════════════════════════ */
+        
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 64px;
+            right: 0;
+            height: 52px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            background: linear-gradient(0deg, var(--bg-primary), transparent);
+            border-top: 1px solid var(--border);
+        }
+        
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+        
+        .nav-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 16px var(--accent-dim);
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .progress-bar-wrap {
+            width: 200px;
+            height: 3px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+        
+        .key-hint {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+            letter-spacing: 0.05em;
+        }
+        
+        .key-hint kbd {
+            padding: 2px 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text-secondary);
+        }
+        /* ═══════════════════════════════════════════════════════════
+   SLIDES CONTAINER
+   ═══════════════════════════════════════════════════════════ */
+        
+        .slides-container {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            padding-left: 64px;
+        }
+        
+        .slide {
+            position: absolute;
+            left: 64px;
+            top: 48px;
+            right: 0;
+            bottom: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 60px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(40px);
+            transition: all var(--slide-transition);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        
+        .slide.exit-up {
+            opacity: 0;
+            transform: translateY(-40px);
+        }
+        
+        .slide-inner {
+            width: 100%;
+            max-width: 1200px;
+            position: relative;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   TYPOGRAPHY
+   ═══════════════════════════════════════════════════════════ */
+        
+        .slide-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.25em;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        
+        .slide.active .slide-label {
+            animation: fadeUp 0.5s 0.2s forwards;
+        }
+        
+        .slide-title {
+            font-family: var(--font-display);
+            font-size: clamp(32px, 4vw, 52px);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        
+        .slide.active .slide-title {
+            animation: fadeUp 0.5s 0.3s forwards;
+        }
+        
+        .slide-subtitle {
+            font-family: var(--font-body);
+            font-size: 18px;
+            font-weight: 300;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 700px;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        
+        .slide.active .slide-subtitle {
+            animation: fadeUp 0.5s 0.4s forwards;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-text-warm {
+            background: linear-gradient(135deg, var(--accent-4), var(--accent-3));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* ═══════════════════════════════════════════════════════════
+   CARD COMPONENTS
+   ═══════════════════════════════════════════════════════════ */
+        
+        .card-grid {
+            display: grid;
+            gap: 16px;
+            margin-top: 24px;
+        }
+        
+        .card-grid.cols-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .card-grid.cols-3 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        
+        .card-grid.cols-4 {
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        
+        .card:hover {
+            border-color: var(--border-active);
+            background: var(--bg-card-hover);
+            transform: translateY(-2px);
+        }
+        
+        .card:hover::before {
+            opacity: 1;
+        }
+        
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 14px;
+        }
+        
+        .card-icon.teal {
+            background: var(--accent-dim);
+        }
+        
+        .card-icon.purple {
+            background: var(--accent-2-dim);
+        }
+        
+        .card-icon.red {
+            background: var(--accent-3-dim);
+        }
+        
+        .card-icon.yellow {
+            background: var(--accent-4-dim);
+        }
+        
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+        
+        .card-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-weight: 300;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   STAGGER ANIMATION DELAYS
+   ═══════════════════════════════════════════════════════════ */
+        
+        .stagger>* {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+        
+        .slide.active .stagger>* {
+            animation: fadeUp 0.5s forwards;
+        }
+        
+        .slide.active .stagger>*:nth-child(1) {
+            animation-delay: 0.3s;
+        }
+        
+        .slide.active .stagger>*:nth-child(2) {
+            animation-delay: 0.4s;
+        }
+        
+        .slide.active .stagger>*:nth-child(3) {
+            animation-delay: 0.5s;
+        }
+        
+        .slide.active .stagger>*:nth-child(4) {
+            animation-delay: 0.6s;
+        }
+        
+        .slide.active .stagger>*:nth-child(5) {
+            animation-delay: 0.7s;
+        }
+        
+        .slide.active .stagger>*:nth-child(6) {
+            animation-delay: 0.8s;
+        }
+        
+        .slide.active .stagger>*:nth-child(7) {
+            animation-delay: 0.9s;
+        }
+        
+        .slide.active .stagger>*:nth-child(8) {
+            animation-delay: 1.0s;
+        }
+        
+        .slide.active .stagger>*:nth-child(9) {
+            animation-delay: 1.1s;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   SPECIAL: TITLE SLIDE
+   ═══════════════════════════════════════════════════════════ */
+        
+        .title-slide {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .title-logo {
+            font-family: var(--font-display);
+            font-size: clamp(56px, 9vw, 120px);
+            font-weight: 900;
+            letter-spacing: -0.04em;
+            line-height: 1;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--accent) 0%, #00c9ff 30%, var(--accent-2) 60%, #c471ed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0;
+            transform: scale(0.9);
+            position: relative;
+        }
+        
+        .slide.active .title-logo {
+            animation: titleReveal 1s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        
+        .title-logo::after {
+            content: 'LUMETRIA';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--accent) 0%, #00c9ff 30%, var(--accent-2) 60%, #c471ed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: blur(30px);
+            opacity: 0.4;
+            z-index: -1;
+        }
+        
+        @keyframes titleReveal {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .title-tagline {
+            font-family: var(--font-mono);
+            font-size: 14px;
+            letter-spacing: 0.35em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            margin-bottom: 40px;
+            opacity: 0;
+        }
+        
+        .slide.active .title-tagline {
+            animation: fadeUp 0.6s 0.7s forwards;
+        }
+        
+        .title-meta {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+            opacity: 0;
+        }
+        
+        .slide.active .title-meta {
+            animation: fadeUp 0.5s 1s forwards;
+        }
+        
+        .title-meta span {
+            display: inline-block;
+            padding: 4px 12px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            margin: 0 4px;
+        }
+        
+        .title-decoration {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            border: 1px solid var(--accent-dim);
+            opacity: 0;
+        }
+        
+        .slide.active .title-decoration {
+            animation: ringExpand 2s ease-out forwards;
+        }
+        
+        .slide.active .title-decoration:nth-child(1) {
+            animation-delay: 0.5s;
+        }
+        
+        .slide.active .title-decoration:nth-child(2) {
+            animation-delay: 0.8s;
+            width: 500px;
+            height: 500px;
+        }
+        
+        .slide.active .title-decoration:nth-child(3) {
+            animation-delay: 1.1s;
+            width: 600px;
+            height: 600px;
+            border-style: dashed;
+        }
+        
+        @keyframes ringExpand {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            50% {
+                opacity: 0.3;
+            }
+            100% {
+                opacity: 0.08;
+                transform: scale(1);
+            }
+        }
+        /* ═══════════════════════════════════════════════════════════
+   SPECIAL: SPLIT LAYOUT
+   ═══════════════════════════════════════════════════════════ */
+        
+        .split-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: start;
+        }
+        
+        .split-layout .left-col {
+            padding-right: 20px;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   PAIN POINTS
+   ═══════════════════════════════════════════════════════════ */
+        
+        .pain-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 16px;
+            border-left: 2px solid var(--accent-3);
+            margin-bottom: 16px;
+            background: linear-gradient(90deg, var(--accent-3-dim), transparent);
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .pain-icon {
+            font-size: 22px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .pain-title {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .pain-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   SOLUTION ITEMS
+   ═══════════════════════════════════════════════════════════ */
+        
+        .solution-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 16px;
+            border-left: 2px solid var(--accent);
+            margin-bottom: 16px;
+            background: linear-gradient(90deg, var(--accent-dim), transparent);
+            border-radius: 0 8px 8px 0;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   USE CASE DIAGRAM
+   ═══════════════════════════════════════════════════════════ */
+        
+        .use-case-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            padding: 30px 0;
+            position: relative;
+        }
+        
+        .actor-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+        
+        .actor {
+            text-align: center;
+            padding: 14px 18px;
+            border: 2px solid;
+            border-radius: 14px;
+            min-width: 110px;
+            transition: all 0.3s;
+        }
+        
+        .actor:hover {
+            transform: scale(1.05);
+        }
+        
+        .actor.manager {
+            border-color: var(--accent-3);
+            background: var(--accent-3-dim);
+        }
+        
+        .actor.lead {
+            border-color: var(--accent-4);
+            background: var(--accent-4-dim);
+        }
+        
+        .actor.worker {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+        
+        .actor-icon {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+        
+        .actor-name {
+            font-family: var(--font-display);
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .use-case-center {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 24px 28px;
+            min-width: 260px;
+        }
+        
+        .use-case-title {
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 16px;
+            color: var(--accent);
+        }
+        
+        .uc-item {
+            font-size: 12px;
+            padding: 8px 14px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+        
+        .uc-item:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-dim);
+            color: var(--text-primary);
+        }
+        /* ═══════════════════════════════════════════════════════════
+   ROLE TABS
+   ═══════════════════════════════════════════════════════════ */
+        
+        .role-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        
+        .role-tab {
+            padding: 8px 20px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+        
+        .role-tab:hover {
+            border-color: var(--accent-dim);
+            color: var(--text-primary);
+        }
+        
+        .role-tab.active {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+        
+        .role-panel {
+            display: none;
+        }
+        
+        .role-panel.active {
+            display: block;
+        }
+        
+        .perm-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .perm-tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-family: var(--font-mono);
+            font-weight: 500;
+        }
+        
+        .perm-tag.yes {
+            background: #00e5c718;
+            color: var(--accent);
+            border: 1px solid #00e5c730;
+        }
+        
+        .perm-tag.no {
+            background: #ff6b6b10;
+            color: var(--accent-3);
+            border: 1px solid #ff6b6b20;
+            opacity: 0.5;
+        }
+        
+        .role-hierarchy {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-top: 20px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            justify-content: center;
+        }
+        
+        .hier-item {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        
+        .hier-arrow {
+            color: var(--text-dim);
+            font-size: 16px;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   COMPARISON TABLE
+   ═══════════════════════════════════════════════════════════ */
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+        
+        .comparison-table th {
+            font-family: var(--font-display);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 12px 16px;
+            text-align: left;
+            color: var(--text-dim);
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .comparison-table th.highlight {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+        
+        .comparison-table td {
+            padding: 11px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+        
+        .comparison-table tr:hover td {
+            background: var(--bg-card);
+        }
+        
+        .comparison-table td.feature-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-size: 12px;
+        }
+        
+        .check {
+            color: var(--accent);
+            font-weight: 700;
+        }
+        
+        .cross {
+            color: var(--accent-3);
+            opacity: 0.5;
+        }
+        
+        .partial {
+            color: var(--accent-4);
+        }
+        /* ═══════════════════════════════════════════════════════════
+   TECH STACK VISUAL
+   ═══════════════════════════════════════════════════════════ */
+        
+        .tech-stack-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .tech-group {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            transition: all 0.4s;
+        }
+        
+        .tech-group:hover {
+            border-color: var(--border-active);
+        }
+        
+        .tech-group-title {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .tech-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .tech-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+        
+        .tech-item:hover {
+            border-color: var(--accent-dim);
+            color: var(--text-primary);
+            background: var(--bg-card-hover);
+        }
+        
+        .tech-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .tech-dot.react {
+            background: #61dafb;
+        }
+        
+        .tech-dot.ts {
+            background: #3178c6;
+        }
+        
+        .tech-dot.vite {
+            background: #646cff;
+        }
+        
+        .tech-dot.tailwind {
+            background: #06b6d4;
+        }
+        
+        .tech-dot.node {
+            background: #68a063;
+        }
+        
+        .tech-dot.express {
+            background: #ffffff;
+        }
+        
+        .tech-dot.prisma {
+            background: #2d3748;
+            box-shadow: 0 0 4px #fff3;
+        }
+        
+        .tech-dot.pg {
+            background: #336791;
+        }
+        
+        .tech-dot.jwt {
+            background: #d63aff;
+        }
+        
+        .tech-dot.docker {
+            background: #2496ed;
+        }
+        
+        .tech-dot.ws {
+            background: #00e5c7;
+        }
+        
+        .tech-dot.framer {
+            background: #e83ec9;
+        }
+        
+        .tech-dot.query {
+            background: #ff4154;
+        }
+        
+        .tech-dot.k8s {
+            background: #326ce5;
+        }
+        
+        .tech-dot.helmet {
+            background: #eee;
+        }
+        
+        .tech-dot.bcrypt {
+            background: #ff9900;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   FLOWCHART
+   ═══════════════════════════════════════════════════════════ */
+        
+        .flow-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .flow-node {
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            text-align: center;
+            min-width: 100px;
+            border: 1px solid;
+            transition: all 0.3s;
+        }
+        
+        .flow-node:hover {
+            transform: scale(1.05);
+        }
+        
+        .flow-node.start {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        
+        .flow-node.process {
+            background: var(--bg-card);
+            border-color: var(--border-active);
+            color: var(--text-primary);
+        }
+        
+        .flow-node.decision {
+            background: var(--accent-4-dim);
+            border-color: var(--accent-4);
+            color: var(--accent-4);
+            border-radius: 4px;
+        }
+        
+        .flow-node.end {
+            background: var(--accent-2-dim);
+            border-color: var(--accent-2);
+            color: var(--accent-2);
+        }
+        
+        .flow-node.reject {
+            background: var(--accent-3-dim);
+            border-color: var(--accent-3);
+            color: var(--accent-3);
+        }
+        
+        .flow-arrow {
+            font-size: 16px;
+            color: var(--text-dim);
+            flex-shrink: 0;
+        }
+        
+        .flow-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .flow-section-title {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   SECURITY FLOW
+   ═══════════════════════════════════════════════════════════ */
+        
+        .security-layer {
+            display: flex;
+            align-items: stretch;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .sec-layer-label {
+            min-width: 100px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.3;
+            flex-shrink: 0;
+        }
+        
+        .sec-layer-label.l1 {
+            background: var(--accent-dim);
+            color: var(--accent);
+            border: 1px solid #00e5c730;
+        }
+        
+        .sec-layer-label.l2 {
+            background: var(--accent-2-dim);
+            color: var(--accent-2);
+            border: 1px solid #7b61ff30;
+        }
+        
+        .sec-layer-label.l3 {
+            background: var(--accent-4-dim);
+            color: var(--accent-4);
+            border: 1px solid #ffd93d30;
+        }
+        
+        .sec-layer-label.l4 {
+            background: var(--accent-3-dim);
+            color: var(--accent-3);
+            border: 1px solid #ff6b6b30;
+        }
+        
+        .sec-layer-content {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .sec-node {
+            padding: 8px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            transition: all 0.3s;
+        }
+        
+        .sec-node:hover {
+            border-color: var(--accent-dim);
+            color: var(--text-primary);
+        }
+        
+        .sec-arrow {
+            color: var(--text-dim);
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   ROADMAP
+   ═══════════════════════════════════════════════════════════ */
+        
+        .roadmap-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .roadmap-timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--accent), var(--accent-2), var(--accent-3));
+            border-radius: 2px;
+        }
+        
+        .roadmap-item {
+            position: relative;
+            margin-bottom: 24px;
+            padding: 18px 22px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        
+        .roadmap-item:hover {
+            border-color: var(--border-active);
+        }
+        
+        .roadmap-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 22px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            background: var(--bg-primary);
+        }
+        
+        .roadmap-phase {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+        
+        .roadmap-title {
+            font-family: var(--font-display);
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        
+        .roadmap-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   QA SLIDE
+   ═══════════════════════════════════════════════════════════ */
+        
+        .qa-center {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .qa-icon {
+            font-size: 80px;
+            margin-bottom: 24px;
+            opacity: 0;
+        }
+        
+        .slide.active .qa-icon {
+            animation: fadeUp 0.6s 0.3s forwards;
+        }
+        
+        .qa-thankyou {
+            font-family: var(--font-display);
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 12px;
+        }
+        
+        .contact-links {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .contact-link {
+            padding: 8px 20px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .contact-link:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        /* ═══════════════════════════════════════════════════════════
+   LIST STYLES
+   ═══════════════════════════════════════════════════════════ */
+        
+        .feature-list {
+            list-style: none;
+            margin-top: 12px;
+        }
+        
+        .feature-list li {
+            position: relative;
+            padding: 8px 0 8px 24px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        
+        .feature-list li::before {
+            content: '\25B8';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-size: 14px;
+        }
+        
+        .feature-list li strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   STAT CALLOUT
+   ═══════════════════════════════════════════════════════════ */
+        
+        .stat-row {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            flex: 1;
+            padding: 18px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .stat-box:hover {
+            border-color: var(--accent-dim);
+        }
+        
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+        /* ═══════════════════════════════════════════════════════════
+   DIAGRAM STYLES
+   ═══════════════════════════════════════════════════════════ */
+        
+        .diagram-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+        /* ═══════════════════════════════════════════════════════════
+   DUAL DB VISUAL
+   ═══════════════════════════════════════════════════════════ */
+        
+        .db-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        /* Scrollbar */
+        
+        .slide::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .slide::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .slide::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 2px;
+        }
+        
+        .slide::-webkit-scrollbar-thumb:hover {
+            background: var(--text-dim);
+        }
+        /* ═══════════════════════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════════════════════ */
+        
+        @media (max-width: 1024px) {
+            .split-layout {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+            .card-grid.cols-3 {
+                grid-template-columns: 1fr 1fr;
+            }
+            .card-grid.cols-4 {
+                grid-template-columns: 1fr 1fr;
+            }
+            .tech-stack-grid {
+                grid-template-columns: 1fr;
+            }
+            .db-split {
+                grid-template-columns: 1fr;
+            }
+            .comparison-table {
+                font-size: 11px;
+            }
+            .slide {
+                padding: 30px 32px;
+            }
+            .use-case-diagram {
+                flex-wrap: wrap;
+                gap: 20px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .timeline-sidebar {
+                width: 40px;
+            }
+            .slide {
+                left: 40px;
+                padding: 24px 20px;
+            }
+            .top-bar {
+                left: 40px;
+            }
+            .bottom-bar {
+                left: 40px;
+            }
+            .card-grid.cols-2,
+            .card-grid.cols-3,
+            .card-grid.cols-4 {
+                grid-template-columns: 1fr;
+            }
+            .security-layer {
+                flex-direction: column;
+            }
+            .flow-row {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ATMOSPHERE -->
+    <div class="atmosphere"></div>
+    <div class="grid-overlay"></div>
+    <div class="noise"></div>
+    <div class="scanline"></div>
+
+    <!-- TIMELINE SIDEBAR -->
+    <nav class="timeline-sidebar" id="timeline"></nav>
+
+    <!-- TOP BAR -->
+    <header class="top-bar">
+        <div class="top-bar-logo">LUMETRIA // การนำเสนอ</div>
+        <div class="slide-counter">
+            <span class="current-num" id="currentSlide">01</span>
+            <span> / </span>
+            <span id="totalSlides">15</span>
+        </div>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════
+     ALL 15 SLIDES
+     ═══════════════════════════════════════════════════════════ -->
+    <main class="slides-container">
+
+        <!-- ═══════════ SLIDE 1: TITLE ═══════════ -->
+        <section class="slide active" data-slide="0">
+            <div class="slide-inner title-slide">
+                <div class="title-decoration"></div>
+                <div class="title-decoration"></div>
+                <div class="title-decoration"></div>
+                <div class="title-logo">LUMETRIA</div>
+                <div class="title-tagline">ศูนย์บัญชาการและควบคุมสำหรับปฏิบัติการด้านความปลอดภัย</div>
+                <div class="title-meta">
+                    <span>ระบบจัดการเคส SOC</span>
+                    <span>ปิยรัตน์</span>
+                    <span>2569</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 2: WHAT IS LUMETRIA ═══════════ -->
+        <section class="slide" data-slide="1">
+            <div class="slide-inner">
+                <div class="slide-label">// 01</div>
+                <h2 class="slide-title"><span class="gradient-text">Lumetria</span> คืออะไร?</h2>
+                <p class="slide-subtitle">ระบบศูนย์บัญชาการและควบคุมแบบ Full-stack ที่ออกแบบมาสำหรับทีม Security Operations Center (SOC) เพื่อจัดการ ติดตาม และแก้ไขเหตุการณ์ด้านความปลอดภัย ด้วย Workflow ตามบทบาทและการทำงานร่วมกันแบบเรียลไทม์</p>
+
+                <div class="stat-row stagger" style="margin-top: 32px;">
+                    <div class="stat-box">
+                        <div class="stat-value gradient-text">3</div>
+                        <div class="stat-label">บทบาทผู้ใช้</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value gradient-text">2</div>
+                        <div class="stat-label">ฐานข้อมูล</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value gradient-text">2FA</div>
+                        <div class="stat-label">การยืนยันตัวตนหลายขั้น</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value gradient-text">RT</div>
+                        <div class="stat-label">อัปเดตแบบเรียลไทม์</div>
+                    </div>
+                </div>
+
+                <div class="card-grid cols-3 stagger" style="margin-top: 24px;">
+                    <div class="card">
+                        <div class="card-icon teal">&#x1F4CB;</div>
+                        <div class="card-title">การจัดการเคส</div>
+                        <div class="card-desc">สร้าง มอบหมาย ติดตาม และแก้ไขเคสด้านความปลอดภัย พร้อม Workflow ครบวงจร รวมถึงหลักฐานการทำงานและการอนุมัติหลายระดับ</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon purple">&#x1F465;</div>
+                        <div class="card-title">การทำงานร่วมกันในทีม</div>
+                        <div class="card-desc">การเข้าถึงตามบทบาท ได้แก่ SOC Manager, Team Lead และ Worker พร้อมอัปเดตแบบเรียลไทม์ผ่าน WebSocket</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon red">&#x1F510;</div>
+                        <div class="card-title">ความปลอดภัยระดับองค์กร</div>
+                        <div class="card-desc">สถาปัตยกรรมฐานข้อมูลคู่, 2FA, การติดตามอุปกรณ์, การให้คะแนนความเสี่ยง, การจัดการ Session และ Audit Logging ครบถ้วน</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 3: WHY LUMETRIA MATTERS ═══════════ -->
+        <section class="slide" data-slide="2">
+            <div class="slide-inner">
+                <div class="slide-label">// 02</div>
+                <h2 class="slide-title">ทำไม Lumetria ถึง<span class="gradient-text-warm">สำคัญ</span></h2>
+                <p class="slide-subtitle">ทีมปฏิบัติการด้านความปลอดภัยเผชิญกับความท้าทายสำคัญที่ต้องการเครื่องมือที่ดีกว่า</p>
+
+                <div class="split-layout" style="margin-top: 28px;">
+                    <div class="left-col stagger">
+                        <div class="pain-item">
+                            <div class="pain-icon">&#x26A1;</div>
+                            <div>
+                                <div class="pain-title">การตอบสนองเหตุการณ์ล่าช้า</div>
+                                <div class="pain-desc">การส่งต่อเคสแบบ Manual และความเป็นเจ้าของที่ไม่ชัดเจน ทำให้การตอบสนองล่าช้า เหตุการณ์สำคัญอาจหลุดรอดไป</div>
+                            </div>
+                        </div>
+                        <div class="pain-item">
+                            <div class="pain-icon">&#x1F513;</div>
+                            <div>
+                                <div class="pain-title">การควบคุมความปลอดภัยที่อ่อนแอ</div>
+                                <div class="pain-desc">หลายแพลตฟอร์มเก็บข้อมูล Credential รวมกับข้อมูลธุรกิจ สถาปัตยกรรมฐานข้อมูลเดียวเปิดเผยข้อมูลทั้งหมดหากถูกเจาะ</div>
+                            </div>
+                        </div>
+                        <div class="pain-item">
+                            <div class="pain-icon">&#x1F4CA;</div>
+                            <div>
+                                <div class="pain-title">ไม่มีการมองเห็นประสิทธิภาพ</div>
+                                <div class="pain-desc">ผู้จัดการไม่สามารถวัดประสิทธิภาพทีมได้ ไม่มีตัวชี้วัดเวลาการแก้ไข การกระจายงาน หรือประสิทธิภาพรายบุคคล</div>
+                            </div>
+                        </div>
+                        <div class="pain-item">
+                            <div class="pain-icon">&#x1F504;</div>
+                            <div>
+                                <div class="pain-title">Workflow ที่แยกส่วน</div>
+                                <div class="pain-desc">ทีมใช้เครื่องมือแยกกันสำหรับการติดตามเคส การสื่อสาร และการอนุมัติ บริบทสูญหายระหว่างการส่งต่อ</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="right-col">
+                        <div class="diagram-container">
+                            <div style="text-align:center; margin-bottom: 16px;">
+                                <span style="font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.15em; color: var(--accent); text-transform: uppercase;">ผลกระทบหากไม่มี Lumetria</span>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap: 10px;">
+                                <div class="stat-box" style="text-align:left; display:flex; align-items:center; gap:14px;">
+                                    <span style="font-size:24px;">&#x1F550;</span>
+                                    <div>
+                                        <div style="font-family: var(--font-display); font-weight:600; font-size:14px;">การตอบสนองล่าช้า</div>
+                                        <div style="font-size:12px; color: var(--text-dim);">ไม่มีการมอบหมายอัตโนมัติหรือการจัดลำดับความสำคัญ</div>
+                                    </div>
+                                </div>
+                                <div class="stat-box" style="text-align:left; display:flex; align-items:center; gap:14px;">
+                                    <span style="font-size:24px;">&#x1F480;</span>
+                                    <div>
+                                        <div style="font-family: var(--font-display); font-weight:600; font-size:14px;">ความเสี่ยงข้อมูลรั่วไหล</div>
+                                        <div style="font-size:12px; color: var(--text-dim);">DB เดียว = ข้อมูลทั้งหมดเปิดเผยในการเจาะครั้งเดียว</div>
+                                    </div>
+                                </div>
+                                <div class="stat-box" style="text-align:left; display:flex; align-items:center; gap:14px;">
+                                    <span style="font-size:24px;">&#x1F507;</span>
+                                    <div>
+                                        <div style="font-family: var(--font-display); font-weight:600; font-size:14px;">ไม่มีความรับผิดชอบ</div>
+                                        <div style="font-size:12px; color: var(--text-dim);">ไม่มีบันทึกตรวจสอบว่าใครทำอะไรเมื่อไหร่</div>
+                                    </div>
+                                </div>
+                                <div class="stat-box" style="text-align:left; display:flex; align-items:center; gap:14px;">
+                                    <span style="font-size:24px;">&#x1F4C9;</span>
+                                    <div>
+                                        <div style="font-family: var(--font-display); font-weight:600; font-size:14px;">ทีมหมดไฟ</div>
+                                        <div style="font-size:12px; color: var(--text-dim);">ภาระงานไม่เท่ากัน ไม่มี Gamification หรือการยกย่อง</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 4: ISSUES LUMETRIA SOLVES ═══════════ -->
+        <section class="slide" data-slide="3">
+            <div class="slide-inner">
+                <div class="slide-label">// 03</div>
+                <h2 class="slide-title">Lumetria <span class="gradient-text">แก้ปัญหา</span>อะไรได้บ้าง</h2>
+
+                <div class="card-grid cols-2 stagger" style="margin-top: 24px;">
+                    <div class="card">
+                        <div class="card-icon red">&#x1F3AF;</div>
+                        <div class="card-title">การติดตามเคสที่ไม่เป็นระบบ</div>
+                        <div class="card-desc">
+                            <strong>ปัญหา:</strong> ติดตามเคสผ่าน Spreadsheet หรืออีเมล ไม่มีสถานะ ลำดับความสำคัญ หรือเจ้าของที่ชัดเจน<br>
+                            <strong>แก้ไข:</strong> วงจรชีวิตเคสแบบมีโครงสร้าง (OPEN &rarr; IN_PROGRESS &rarr; UNDER_REVIEW &rarr; COMPLETED) พร้อมระดับความรุนแรงและแฟล็กความสำคัญ
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon yellow">&#x1F441;</div>
+                        <div class="card-title">ไม่มี Workflow การอนุมัติ</div>
+                        <div class="card-desc">
+                            <strong>ปัญหา:</strong> Worker ปิดเคสโดยไม่มีการตรวจสอบ คุณภาพไม่ถูกควบคุม<br>
+                            <strong>แก้ไข:</strong> การตรวจสอบหลายระดับ: Worker ส่งหลักฐาน &rarr; Team Lead ตรวจสอบ &rarr; SOC Manager อนุมัติหรือปฏิเสธ
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon purple">&#x1F6E1;</div>
+                        <div class="card-title">ความเสี่ยงข้อมูล Credential รั่วไหล</div>
+                        <div class="card-desc">
+                            <strong>ปัญหา:</strong> ข้อมูล Auth อยู่รวมกับข้อมูลธุรกิจ การเจาะครั้งเดียวทำให้ข้อมูลทุกอย่างถูกเปิดเผย<br>
+                            <strong>แก้ไข:</strong> การแยกฐานข้อมูลคู่ &mdash; Auth DB เก็บ Credential, Business DB เก็บเคส การเจาะฝั่งหนึ่งไม่กระทบอีกฝั่ง
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon teal">&#x1F4F1;</div>
+                        <div class="card-title">การตรวจจับการเข้าสู่ระบบที่น่าสงสัย</div>
+                        <div class="card-desc">
+                            <strong>ปัญหา:</strong> ไม่มีทางรู้ว่าบัญชีถูกใช้จากตำแหน่งหรืออุปกรณ์ที่น่าสงสัยหรือไม่<br>
+                            <strong>แก้ไข:</strong> Device Fingerprinting, การติดตามตำแหน่ง, การตรวจจับ Impossible Travel และการให้คะแนนความเสี่ยง (0-100)
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon yellow">&#x1F3C6;</div>
+                        <div class="card-title">แรงจูงใจในทีมต่ำ</div>
+                        <div class="card-desc">
+                            <strong>ปัญหา:</strong> ไม่มีระบบยกย่องผู้ที่ทำงานดี Worker ทุกคนถูกปฏิบัติเท่ากันไม่ว่าผลงานจะเป็นอย่างไร<br>
+                            <strong>แก้ไข:</strong> ระบบคะแนน, การเลื่อนระดับ, โพเดียมกระดานผู้นำ และการแสดงผลประสิทธิภาพด้วย Radar Chart
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon red">&#x1F504;</div>
+                        <div class="card-title">ข้อมูลไม่เป็นปัจจุบัน</div>
+                        <div class="card-desc">
+                            <strong>ปัญหา:</strong> ทีมต้อง Refresh หน้าเว็บด้วยตนเองเพื่อดูอัปเดต การเปลี่ยนแปลงถูกพลาดหรือซ้ำซ้อน<br>
+                            <strong>แก้ไข:</strong> อัปเดตแบบเรียลไทม์ผ่าน WebSocket พร้อม Smart Polling การเปลี่ยนแปลงถูกส่งทันทีถึงทุก Client
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 5: SOLUTION OVERVIEW ═══════════ -->
+        <section class="slide" data-slide="4">
+            <div class="slide-inner">
+                <div class="slide-label">// 04</div>
+                <h2 class="slide-title">ภาพรวม<span class="gradient-text">โซลูชัน</span></h2>
+                <p class="slide-subtitle">Lumetria แก้ไขทุกจุดปัญหาด้วยฟีเจอร์ที่ออกแบบมาเฉพาะ</p>
+
+                <div class="split-layout" style="margin-top: 28px;">
+                    <div class="left-col stagger">
+                        <div class="solution-item">
+                            <div class="pain-icon">&#x1F4CB;</div>
+                            <div>
+                                <div class="pain-title">การจัดการวงจรชีวิตเคสครบวงจร</div>
+                                <div class="pain-desc">ตั้งแต่การสร้างจนถึงการจัดเก็บ &mdash; พร้อมระดับความรุนแรง (LOW/MEDIUM/HIGH/CRITICAL), การติดตามเวลาตอบสนอง, ไฟล์แนบ และการส่งหลักฐานการทำงาน</div>
+                            </div>
+                        </div>
+                        <div class="solution-item">
+                            <div class="pain-icon">&#x2705;</div>
+                            <div>
+                                <div class="pain-title">สายการอนุมัติหลายระดับ</div>
+                                <div class="pain-desc">Worker ทำเสร็จ &rarr; Team Lead ตรวจสอบ &rarr; SOC Manager อนุมัติ เคสสามารถถูกปฏิเสธพร้อม Feedback เพื่อทำใหม่ได้</div>
+                            </div>
+                        </div>
+                        <div class="solution-item">
+                            <div class="pain-icon">&#x1F510;</div>
+                            <div>
+                                <div class="pain-title">สถาปัตยกรรมความปลอดภัยแบบ Zero-Trust</div>
+                                <div class="pain-desc">การแยก DB คู่, TOTP 2FA, Device Fingerprinting, การยืนยันตัวตนตามความเสี่ยง, การจัดการ Session และ Audit Logging แบบ End-to-End</div>
+                            </div>
+                        </div>
+                        <div class="solution-item">
+                            <div class="pain-icon">&#x26A1;</div>
+                            <div>
+                                <div class="pain-title">การทำงานร่วมกันแบบเรียลไทม์</div>
+                                <div class="pain-desc">อัปเดตสดผ่าน WebSocket การเปลี่ยนแปลงเคส การมอบหมายใหม่ และการดำเนินการของทีม ถูกส่งทันทีถึงผู้ใช้ทุกคน</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="right-col stagger">
+                        <div class="solution-item">
+                            <div class="pain-icon">&#x1F3C6;</div>
+                            <div>
+                                <div class="pain-title">การติดตามประสิทธิภาพแบบ Gamification</div>
+                                <div class="pain-desc">ได้คะแนนต่อเคส ระบบเลื่อนระดับ โพเดียมกระดานผู้นำพร้อมเหรียญ Radar Chart แสดงจุดแข็งของแต่ละบุคคล</div>
+                            </div>
+                        </div>
+                        <div class="solution-item">
+                            <div class="pain-icon">&#x1F4CA;</div>
+                            <div>
+                                <div class="pain-title">แดชบอร์ดวิเคราะห์</div>
+                                <div class="pain-desc">สถิติเคส, อันดับ Worker, อัตราการเสร็จสิ้น, การกระจายความรุนแรง และการแสดงภาระงานทีมด้วยกราฟแบบโต้ตอบ</div>
+                            </div>
+                        </div>
+                        <div class="solution-item">
+                            <div class="pain-icon">&#x1F4CE;</div>
+                            <div>
+                                <div class="pain-title">การจัดการไฟล์อย่างปลอดภัย</div>
+                                <div class="pain-desc">ไฟล์แนบเคสสูงสุด 100MB, บล็อกไฟล์อันตราย (.exe, .bat, .ps1), หมดอายุอัตโนมัติ และลิงก์ดาวน์โหลดที่ปลอดภัย</div>
+                            </div>
+                        </div>
+                        <div class="solution-item">
+                            <div class="pain-icon">&#x2699;</div>
+                            <div>
+                                <div class="pain-title">การตั้งค่าที่ปรับแต่งได้</div>
+                                <div class="pain-desc">Admin ควบคุมการหมดอายุเคส, นโยบายไฟล์, กลุ่มฟิลด์ที่กำหนดเอง และธีมตามผู้ใช้ (โหมดสว่าง/มืด)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 6: USE CASE DIAGRAM ═══════════ -->
+        <section class="slide" data-slide="5">
+            <div class="slide-inner">
+                <div class="slide-label">// 05</div>
+                <h2 class="slide-title">แผนภาพ<span class="gradient-text">ยูสเคส</span></h2>
+                <p class="slide-subtitle">การโต้ตอบของ Actor ตามมาตรฐาน UML</p>
+
+                <div class="diagram-container stagger">
+                    <div class="use-case-diagram">
+                        <div class="actor-col">
+                            <div class="actor manager">
+                                <div class="actor-icon">&#x1F396;</div>
+                                <div class="actor-name">ผู้จัดการ SOC</div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <div class="uc-item">สร้าง / แก้ไข / ลบ เคส</div>
+                            <div class="uc-item">สร้าง / แก้ไข / ลบ Worker</div>
+                            <div class="uc-item">อนุมัติขั้นสุดท้าย / ปฏิเสธเคส</div>
+                            <div class="uc-item">ดูการวิเคราะห์ &amp; ตัวชี้วัดทั้งหมด</div>
+                            <div class="uc-item">จัดการการตั้งค่าระบบ</div>
+                            <div class="uc-item">ดูบันทึกการตรวจสอบ</div>
+                        </div>
+
+                        <div class="use-case-center">
+                            <div class="use-case-title">ระบบ LUMETRIA</div>
+                            <div class="uc-item" style="background: var(--accent-dim); border-color: var(--accent); color: var(--accent);">เข้าสู่ระบบ / ยืนยันตัวตน 2FA</div>
+                            <div class="uc-item" style="background: var(--accent-dim); border-color: var(--accent); color: var(--accent);">ดูแดชบอร์ด</div>
+                            <div class="uc-item" style="background: var(--accent-dim); border-color: var(--accent); color: var(--accent);">จัดการโปรไฟล์ &amp; MFA</div>
+                            <div class="uc-item" style="background: var(--accent-dim); border-color: var(--accent); color: var(--accent);">ดูอัปเดตเคส (เรียลไทม์)</div>
+                            <div class="uc-item" style="background: var(--accent-dim); border-color: var(--accent); color: var(--accent);">จัดการ Session &amp; อุปกรณ์</div>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <div class="uc-item">สร้าง / แก้ไข เคส</div>
+                            <div class="uc-item">ตรวจสอบงานที่ Worker ส่ง</div>
+                            <div class="uc-item">ส่งต่อไปยังผู้จัดการ SOC</div>
+                            <div class="uc-item" style="border-top: 2px dashed var(--border); padding-top: 12px; margin-top: 4px;">รับเคสที่ถูกมอบหมาย</div>
+                            <div class="uc-item">ส่งหลักฐานการทำงาน</div>
+                            <div class="uc-item">อัปโหลดไฟล์แนบ</div>
+                        </div>
+
+                        <div class="actor-col">
+                            <div class="actor lead">
+                                <div class="actor-icon">&#x2B50;</div>
+                                <div class="actor-name">หัวหน้าทีม</div>
+                            </div>
+                            <div class="actor worker">
+                                <div class="actor-icon">&#x1F464;</div>
+                                <div class="actor-name">ผู้ปฏิบัติงาน</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 7: ROLES & USABILITY ═══════════ -->
+        <section class="slide" data-slide="6">
+            <div class="slide-inner">
+                <div class="slide-label">// 06</div>
+                <h2 class="slide-title">บทบาท &amp; <span class="gradient-text">การใช้งาน</span></h2>
+
+                <div class="role-tabs" id="roleTabs">
+                    <button class="role-tab active" data-role="manager">&#x1F396; ผู้จัดการ SOC</button>
+                    <button class="role-tab" data-role="lead">&#x2B50; หัวหน้าทีม</button>
+                    <button class="role-tab" data-role="worker">&#x1F464; ผู้ปฏิบัติงาน</button>
+                </div>
+
+                <div class="role-panel active" id="panel-manager">
+                    <div class="split-layout">
+                        <div>
+                            <div class="card-title" style="font-size:18px; margin-bottom:12px;">ผู้จัดการ SOC <span style="color:var(--text-dim); font-size:12px;">ลำดับชั้น: ระดับ 3</span></div>
+                            <div class="card-desc" style="margin-bottom:16px;">ผู้ดูแลระบบเต็มรูปแบบ ควบคุมเคส, Worker, การตั้งค่า และการอนุมัติทั้งหมด เป็นผู้มีอำนาจสูงสุดในสายการอนุมัติ</div>
+                            <ul class="feature-list">
+                                <li><strong>ควบคุมเคส:</strong> สร้าง แก้ไข ลบ และอนุมัติขั้นสุดท้ายในทุกเคส</li>
+                                <li><strong>จัดการ Worker:</strong> CRUD เต็มรูปแบบสำหรับ Worker ทั้งหมด (ยกเว้นบทบาท Developer)</li>
+                                <li><strong>เข้าถึงการตั้งค่า:</strong> กำหนดการหมดอายุเคส นโยบายไฟล์ กลุ่มฟิลด์</li>
+                                <li><strong>การวิเคราะห์:</strong> แดชบอร์ดเต็มพร้อมอันดับ Worker สถิติ และกราฟ</li>
+                                <li><strong>การตรวจสอบ:</strong> ดูบันทึกตรวจสอบครบถ้วนของเหตุการณ์ในระบบทั้งหมด</li>
+                                <li><strong>การอนุมัติ:</strong> ตัดสินใจขั้นสุดท้ายสำหรับเคสที่ส่งต่อมา (อนุมัติ/ปฏิเสธพร้อม Feedback)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="perm-list">
+                                <span class="perm-tag yes">สร้างเคส</span>
+                                <span class="perm-tag yes">ลบเคส</span>
+                                <span class="perm-tag yes">อนุมัติขั้นสุดท้าย</span>
+                                <span class="perm-tag yes">สร้าง Worker</span>
+                                <span class="perm-tag yes">ลบ Worker</span>
+                                <span class="perm-tag yes">ตั้งค่าระบบ</span>
+                                <span class="perm-tag yes">ดูการวิเคราะห์</span>
+                                <span class="perm-tag yes">บันทึกตรวจสอบ</span>
+                                <span class="perm-tag yes">จัดการทุกบทบาท</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="role-panel" id="panel-lead">
+                    <div class="split-layout">
+                        <div>
+                            <div class="card-title" style="font-size:18px; margin-bottom:12px;">หัวหน้าทีม <span style="color:var(--text-dim); font-size:12px;">ลำดับชั้น: ระดับ 2</span></div>
+                            <div class="card-desc" style="margin-bottom:16px;">ผู้ควบคุมดูแลที่สามารถสร้างเคส ตรวจสอบงานทีม และจัดการ Worker ได้จำกัด เป็นตัวเชื่อมระหว่าง Worker กับผู้จัดการ SOC</div>
+                            <ul class="feature-list">
+                                <li><strong>สร้างเคส:</strong> สร้างและแก้ไขเคส มอบหมายให้ Worker</li>
+                                <li><strong>ตรวจสอบเคส:</strong> ตรวจสอบงานที่ Worker ส่ง อนุมัติหรือส่งต่อให้ผู้จัดการ SOC</li>
+                                <li><strong>ทำงานเคส:</strong> สามารถรับและทำเคสเองได้เช่นกัน</li>
+                                <li><strong>จัดการทีม:</strong> สร้าง/แก้ไข หัวหน้าทีมและ Worker เท่านั้น</li>
+                                <li><strong>ส่งต่อ:</strong> ยกระดับเคสไปยังผู้จัดการ SOC เพื่อการอนุมัติขั้นสุดท้าย</li>
+                                <li><strong>ตัวชี้วัด:</strong> ดูตัวชี้วัดประสิทธิภาพของทีม</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="perm-list">
+                                <span class="perm-tag yes">สร้างเคส</span>
+                                <span class="perm-tag no">ลบเคส</span>
+                                <span class="perm-tag yes">ตรวจสอบเคส</span>
+                                <span class="perm-tag yes">ส่งต่อเคส</span>
+                                <span class="perm-tag yes">สร้าง Worker</span>
+                                <span class="perm-tag no">ลบผู้จัดการ</span>
+                                <span class="perm-tag no">ตั้งค่าระบบ</span>
+                                <span class="perm-tag yes">ดูตัวชี้วัดทีม</span>
+                                <span class="perm-tag yes">รับเคส</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="role-panel" id="panel-worker">
+                    <div class="split-layout">
+                        <div>
+                            <div class="card-title" style="font-size:18px; margin-bottom:12px;">ผู้ปฏิบัติงาน <span style="color:var(--text-dim); font-size:12px;">ลำดับชั้น: ระดับ 1</span></div>
+                            <div class="card-desc" style="margin-bottom:16px;">ผู้ปฏิบัติงานรายบุคคลที่รับผิดชอบเคสด้านความปลอดภัยที่ได้รับมอบหมาย มุ่งเน้นการแก้ไขเคสพร้อมส่งหลักฐานการทำงาน</div>
+                            <ul class="feature-list">
+                                <li><strong>รับเคส:</strong> รับเคสที่ยังไม่มีคนรับหรือเคสที่ถูกมอบหมายมาให้</li>
+                                <li><strong>ทำงานเคส:</strong> ทำงานบนเคสและส่งหลักฐานการเสร็จสิ้น</li>
+                                <li><strong>ไฟล์แนบ:</strong> อัปโหลดไฟล์หลักฐานและเอกสารไปยังเคส</li>
+                                <li><strong>อัปเดต:</strong> เพิ่มอัปเดตเคสและสื่อสารผ่านคอมเมนต์</li>
+                                <li><strong>โปรไฟล์:</strong> จัดการโปรไฟล์ส่วนตัว อวาตาร์ ธีม และการตั้งค่า MFA</li>
+                                <li><strong>สะสมคะแนน:</strong> ได้คะแนนเมื่อเคสได้รับอนุมัติ เลื่อนระดับตามผลงาน</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="perm-list">
+                                <span class="perm-tag no">สร้างเคส</span>
+                                <span class="perm-tag no">ลบเคส</span>
+                                <span class="perm-tag yes">รับเคส</span>
+                                <span class="perm-tag yes">ส่งหลักฐาน</span>
+                                <span class="perm-tag yes">อัปโหลดไฟล์</span>
+                                <span class="perm-tag no">จัดการ Worker</span>
+                                <span class="perm-tag no">ตั้งค่าระบบ</span>
+                                <span class="perm-tag yes">ดูสถิติตนเอง</span>
+                                <span class="perm-tag yes">จัดการโปรไฟล์</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="role-hierarchy stagger">
+                    <div class="hier-item" style="background: var(--accent-3-dim); color: var(--accent-3);">ผู้จัดการ SOC (L3)</div>
+                    <span class="hier-arrow">&rarr;</span>
+                    <div class="hier-item" style="background: var(--accent-4-dim); color: var(--accent-4);">หัวหน้าทีม (L2)</div>
+                    <span class="hier-arrow">&rarr;</span>
+                    <div class="hier-item" style="background: var(--accent-dim); color: var(--accent);">ผู้ปฏิบัติงาน (L1)</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 8: TECHNOLOGY COMPARISON ═══════════ -->
+        <section class="slide" data-slide="7">
+            <div class="slide-inner">
+                <div class="slide-label">// 07</div>
+                <h2 class="slide-title">การเปรียบเทียบ<span class="gradient-text">เทคโนโลยี</span></h2>
+                <p class="slide-subtitle">Lumetria เปรียบเทียบกับโซลูชันทางเลือกอื่นอย่างไร</p>
+
+                <div style="overflow-x: auto; margin-top: 20px;">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>ฟีเจอร์</th>
+                                <th>Spreadsheets</th>
+                                <th>Jira / PM ทั่วไป</th>
+                                <th>SIEM เชิงพาณิชย์</th>
+                                <th class="highlight">LUMETRIA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="feature-name">วงจรชีวิตเคส SOC</td>
+                                <td><span class="cross">&times;</span> Manual</td>
+                                <td><span class="partial">&#x25D0;</span> ทั่วไป</td>
+                                <td><span class="check">&check;</span></td>
+                                <td><span class="check">&check;</span> ออกแบบเฉพาะ</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-name">การอนุมัติหลายระดับ</td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="partial">&#x25D0;</span> จำกัด</td>
+                                <td><span class="check">&check;</span> 3 ระดับ</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-name">ความปลอดภัย DB คู่</td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="partial">&#x25D0;</span> แตกต่างกัน</td>
+                                <td><span class="check">&check;</span> Auth + Business</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-name">2FA + ติดตามอุปกรณ์</td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="check">&check;</span></td>
+                                <td><span class="check">&check;</span></td>
+                                <td><span class="check">&check;</span> + คะแนนเสี่ยง</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-name">ระบบ Gamification</td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="check">&check;</span> คะแนน + ระดับ</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-name">อัปเดตเรียลไทม์</td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="partial">&#x25D0;</span> Polling</td>
+                                <td><span class="check">&check;</span></td>
+                                <td><span class="check">&check;</span> WebSocket</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-name">ระบบหลักฐานการทำงาน</td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="check">&check;</span> ข้อความ + รูปภาพ</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-name">ตรวจจับ Impossible Travel</td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="cross">&times;</span></td>
+                                <td><span class="check">&check;</span></td>
+                                <td><span class="check">&check;</span> มีในตัว</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-name">ค่าใช้จ่าย</td>
+                                <td><span class="check">&check;</span> ฟรี</td>
+                                <td><span class="partial">&#x25D0;</span> $$$</td>
+                                <td><span class="cross">&times;</span> $$$$</td>
+                                <td><span class="check">&check;</span> ติดตั้งเอง</td>
+                            </tr>
+                            <tr>
+                                <td class="feature-name">ปรับแต่งได้</td>
+                                <td><span class="partial">&#x25D0;</span></td>
+                                <td><span class="partial">&#x25D0;</span> ปลั๊กอิน</td>
+                                <td><span class="cross">&times;</span> ผูกผู้ขาย</td>
+                                <td><span class="check">&check;</span> ซอร์สโค้ดเต็ม</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 9: TECH STACK ═══════════ -->
+        <section class="slide" data-slide="8">
+            <div class="slide-inner">
+                <div class="slide-label">// 08</div>
+                <h2 class="slide-title">เทคโนโลยี<span class="gradient-text">ที่ใช้</span></h2>
+                <p class="slide-subtitle">สถาปัตยกรรมที่ทันสมัยพร้อมใช้งานจริง สร้างด้วยเทคโนโลยีที่ได้รับการพิสูจน์แล้ว</p>
+
+                <div class="tech-stack-grid stagger">
+                    <div class="tech-group">
+                        <div class="tech-group-title">Frontend</div>
+                        <div class="tech-items">
+                            <div class="tech-item"><span class="tech-dot react"></span> React 18</div>
+                            <div class="tech-item"><span class="tech-dot ts"></span> TypeScript</div>
+                            <div class="tech-item"><span class="tech-dot vite"></span> Vite 7</div>
+                            <div class="tech-item"><span class="tech-dot tailwind"></span> Tailwind CSS</div>
+                            <div class="tech-item"><span class="tech-dot framer"></span> Framer Motion</div>
+                            <div class="tech-item"><span class="tech-dot query"></span> TanStack Query</div>
+                        </div>
+                    </div>
+
+                    <div class="tech-group">
+                        <div class="tech-group-title">Backend</div>
+                        <div class="tech-items">
+                            <div class="tech-item"><span class="tech-dot node"></span> Node.js</div>
+                            <div class="tech-item"><span class="tech-dot express"></span> Express 5</div>
+                            <div class="tech-item"><span class="tech-dot ws"></span> WebSocket (ws)</div>
+                            <div class="tech-item"><span class="tech-dot jwt"></span> JWT Auth</div>
+                            <div class="tech-item"><span class="tech-dot helmet"></span> Helmet</div>
+                            <div class="tech-item"><span class="tech-dot bcrypt"></span> Bcrypt</div>
+                        </div>
+                    </div>
+
+                    <div class="tech-group">
+                        <div class="tech-group-title">Database</div>
+                        <div class="tech-items">
+                            <div class="tech-item"><span class="tech-dot pg"></span> PostgreSQL</div>
+                            <div class="tech-item"><span class="tech-dot prisma"></span> Prisma ORM</div>
+                        </div>
+                        <div class="db-split" style="margin-top: 12px; gap:8px;">
+                            <div style="padding:10px; background:var(--bg-secondary); border-radius:8px; border: 1px solid var(--border);">
+                                <div style="font-family:var(--font-mono); font-size:10px; color:var(--accent-3); margin-bottom:6px; font-weight:600;">AUTH DB (5GB)</div>
+                                <div style="font-size:10px; color:var(--text-dim); line-height:1.6;">ผู้ใช้, Credential, 2FA, อุปกรณ์, Session, ประวัติเข้าสู่ระบบ, บันทึกตรวจสอบ</div>
+                            </div>
+                            <div style="padding:10px; background:var(--bg-secondary); border-radius:8px; border: 1px solid var(--border);">
+                                <div style="font-family:var(--font-mono); font-size:10px; color:var(--accent); margin-bottom:6px; font-weight:600;">BUSINESS DB (20GB)</div>
+                                <div style="font-size:10px; color:var(--text-dim); line-height:1.6;">เคส, อัปเดต, ไฟล์แนบ, ประวัติ, การตั้งค่า, กลุ่มฟิลด์</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tech-group">
+                        <div class="tech-group-title">DevOps &amp; ความปลอดภัย</div>
+                        <div class="tech-items">
+                            <div class="tech-item"><span class="tech-dot docker"></span> Docker</div>
+                            <div class="tech-item"><span class="tech-dot k8s"></span> Kubernetes</div>
+                            <div class="tech-item"><span class="tech-dot jwt"></span> OTPLib (2FA)</div>
+                            <div class="tech-item"><span class="tech-dot helmet"></span> CORS + CSRF</div>
+                            <div class="tech-item"><span class="tech-dot bcrypt"></span> Rate Limiting</div>
+                            <div class="tech-item"><span class="tech-dot express"></span> Compression</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 10: FLOW CHART ═══════════ -->
+        <section class="slide" data-slide="9">
+            <div class="slide-inner">
+                <div class="slide-label">// 09</div>
+                <h2 class="slide-title">สถาปัตยกรรม<span class="gradient-text">ฟีเจอร์</span></h2>
+
+                <div class="flow-section stagger">
+                    <div class="flow-section-title">วงจรชีวิตเคส</div>
+                    <div class="flow-row">
+                        <div class="flow-node start">CREATE CASE</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node process">OPEN</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node process">ACCEPT</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node process">IN PROGRESS</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node decision">SUBMIT PROOF</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node process">UNDER REVIEW</div>
+                    </div>
+                    <div class="flow-row" style="margin-top:8px;">
+                        <div class="flow-node decision">TEAM LEAD REVIEW</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node process">FORWARD TO SOC</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node decision">SOC APPROVAL</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node end">COMPLETED</div>
+                    </div>
+                    <div class="flow-row" style="margin-top:8px;">
+                        <div style="min-width:200px;"></div>
+                        <div class="flow-node reject">REJECTED</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node process">REDO (Back to IN PROGRESS)</div>
+                    </div>
+                </div>
+
+                <div class="card-grid cols-3 stagger" style="margin-top:16px;">
+                    <div class="flow-section" style="margin-bottom:0;">
+                        <div class="flow-section-title">การยืนยันตัวตน</div>
+                        <div style="font-size:12px; color:var(--text-secondary); line-height:1.8;">
+                            เข้าสู่ระบบ &rarr; ตรวจรหัสผ่าน &rarr; Device Fingerprint &rarr; ประเมินความเสี่ยง &rarr; ท้าทาย 2FA &rarr; JWT Token &rarr; สร้าง Session
+                        </div>
+                    </div>
+                    <div class="flow-section" style="margin-bottom:0;">
+                        <div class="flow-section-title">การจัดการ Worker</div>
+                        <div style="font-size:12px; color:var(--text-secondary); line-height:1.8;">
+                            สร้าง Worker &rarr; Sync Auth DB &harr; Business DB &rarr; กำหนดบทบาท &rarr; ตั้งค่าสิทธิ์ &rarr; ใช้งานได้
+                        </div>
+                    </div>
+                    <div class="flow-section" style="margin-bottom:0;">
+                        <div class="flow-section-title">ไฟล์แนบ</div>
+                        <div style="font-size:12px; color:var(--text-secondary); line-height:1.8;">
+                            อัปโหลด &rarr; ตรวจประเภท &rarr; ตรวจขนาด &rarr; บล็อกไฟล์อันตราย &rarr; ประมวลผล Sharp &rarr; จัดเก็บ &rarr; ตั้งเวลาหมดอายุ
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 11: SECURITY FLOW ═══════════ -->
+        <section class="slide" data-slide="10">
+            <div class="slide-inner">
+                <div class="slide-label">// 10</div>
+                <h2 class="slide-title">สถาปัตยกรรม<span class="gradient-text">ความปลอดภัย</span></h2>
+                <p class="slide-subtitle">ความปลอดภัยแบบ End-to-End ด้วยแนวทาง Defense-in-Depth</p>
+
+                <div class="stagger" style="margin-top: 24px;">
+                    <div class="security-layer">
+                        <div class="sec-layer-label l1">Layer 1<br>Network</div>
+                        <div class="sec-layer-content">
+                            <div class="sec-node">HTTPS / TLS</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">Helmet (CSP, HSTS, X-Frame)</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">CORS Policy</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">Rate Limiting</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">CSRF Token</div>
+                        </div>
+                    </div>
+
+                    <div class="security-layer">
+                        <div class="sec-layer-label l2">Layer 2<br>Auth</div>
+                        <div class="sec-layer-content">
+                            <div class="sec-node">Bcrypt (12 rounds)</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">TOTP 2FA</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">Device Fingerprint</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">Risk Score (0-100)</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">JWT (httpOnly Cookie)</div>
+                        </div>
+                    </div>
+
+                    <div class="security-layer">
+                        <div class="sec-layer-label l3">Layer 3<br>Session</div>
+                        <div class="sec-layer-content">
+                            <div class="sec-node">Session Validation per Request</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">Role-based Timeout (4h/24h)</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">Token Rotation (7-day refresh)</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">Logout Everywhere</div>
+                        </div>
+                    </div>
+
+                    <div class="security-layer">
+                        <div class="sec-layer-label l4">Layer 4<br>Data</div>
+                        <div class="sec-layer-content">
+                            <div class="sec-node">Dual DB Isolation</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">RBAC (4-tier hierarchy)</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">File Type Blocking</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">Audit Logging</div>
+                            <span class="sec-arrow">&rarr;</span>
+                            <div class="sec-node">Account Lockout</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-grid cols-3 stagger" style="margin-top: 20px;">
+                    <div class="card">
+                        <div class="card-icon teal">&#x1F50D;</div>
+                        <div class="card-title">Impossible Travel</div>
+                        <div class="card-desc">ตรวจจับว่าตำแหน่งเข้าสู่ระบบเป็นไปไม่ได้ทางภูมิศาสตร์ โดยอิงจากเวลาระหว่างการพยายามเข้าสู่ระบบ</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon purple">&#x1F4F1;</div>
+                        <div class="card-title">ความน่าเชื่อถืออุปกรณ์</div>
+                        <div class="card-desc">ติดตามเบราว์เซอร์ OS สเปคฮาร์ดแวร์ และตำแหน่งต่ออุปกรณ์ ทำเครื่องหมายอุปกรณ์ที่เชื่อถือเพื่อการเข้าสู่ระบบที่ราบรื่น</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon yellow">&#x1F4DD;</div>
+                        <div class="card-title">บันทึกตรวจสอบครบถ้วน</div>
+                        <div class="card-desc">ทุกการเข้าสู่ระบบ ออกจากระบบ เหตุการณ์ 2FA และการดำเนินการของ Admin ถูกบันทึกพร้อม Actor, IP, อุปกรณ์ และเวลา</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 12: DEMO ═══════════ -->
+        <section class="slide" data-slide="11">
+            <div class="slide-inner">
+                <div class="slide-label">// 11</div>
+                <h2 class="slide-title">สาธิต<span class="gradient-text">การใช้งาน</span></h2>
+                <p class="slide-subtitle">หน้าจอหลักและ Workflow สำหรับทั้งสามบทบาท</p>
+
+                <div class="card-grid cols-3 stagger" style="margin-top: 24px;">
+                    <div class="card" style="text-align:center;">
+                        <div style="font-size:48px; margin-bottom:12px;">&#x1F510;</div>
+                        <div class="card-title">เข้าสู่ระบบ &amp; 2FA</div>
+                        <div class="card-desc">ขั้นตอนการเข้าสู่ระบบที่ปลอดภัย ด้วยอีเมล/รหัสผ่าน, การยืนยัน TOTP 2FA และการจดจำอุปกรณ์</div>
+                    </div>
+                    <div class="card" style="text-align:center;">
+                        <div style="font-size:48px; margin-bottom:12px;">&#x1F4CA;</div>
+                        <div class="card-title">แดชบอร์ด Admin</div>
+                        <div class="card-desc">ภาพรวมระบบ พร้อมสถิติเคส โพเดียมอันดับ Worker และ Radar Chart ประสิทธิภาพ</div>
+                    </div>
+                    <div class="card" style="text-align:center;">
+                        <div style="font-size:48px; margin-bottom:12px;">&#x1F4CB;</div>
+                        <div class="card-title">การจัดการเคส</div>
+                        <div class="card-desc">สร้าง กรอง มอบหมาย และติดตามเคส พร้อมระดับความรุนแรงและแฟล็กความสำคัญ</div>
+                    </div>
+                    <div class="card" style="text-align:center;">
+                        <div style="font-size:48px; margin-bottom:12px;">&#x2705;</div>
+                        <div class="card-title">Workflow การอนุมัติ</div>
+                        <div class="card-desc">Worker ส่งหลักฐาน &rarr; หัวหน้าทีมตรวจสอบ &rarr; ผู้จัดการ SOC อนุมัติหรือปฏิเสธ</div>
+                    </div>
+                    <div class="card" style="text-align:center;">
+                        <div style="font-size:48px; margin-bottom:12px;">&#x1F465;</div>
+                        <div class="card-title">การจัดการทีม</div>
+                        <div class="card-desc">รายชื่อ Worker พร้อมบทบาท สถิติ และการดำเนินการ สร้าง แก้ไข และจัดการสมาชิกทีม</div>
+                    </div>
+                    <div class="card" style="text-align:center;">
+                        <div style="font-size:48px; margin-bottom:12px;">&#x2699;</div>
+                        <div class="card-title">การตั้งค่า &amp; ความปลอดภัย</div>
+                        <div class="card-desc">การตั้งค่าระบบ การจัดการ MFA ความน่าเชื่อถืออุปกรณ์ ควบคุม Session และประวัติการเข้าสู่ระบบ</div>
+                    </div>
+                </div>
+
+                <div class="diagram-container stagger" style="margin-top: 20px; text-align:center;">
+                    <div style="font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.15em; margin-bottom: 8px;">ลำดับการสาธิต</div>
+                    <div class="flow-row" style="flex-wrap:wrap; gap: 12px;">
+                        <div class="flow-node start">Login</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node process">2FA Verify</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node process">Dashboard</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node process">Create Case</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node decision">Worker Accept</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node process">Submit Proof</div>
+                        <span class="flow-arrow">&rarr;</span>
+                        <div class="flow-node end">Approve</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 13: FUTURE ROADMAP ═══════════ -->
+        <section class="slide" data-slide="12">
+            <div class="slide-inner">
+                <div class="slide-label">// 12</div>
+                <h2 class="slide-title">แผนพัฒนา<span class="gradient-text">ในอนาคต</span></h2>
+                <p class="slide-subtitle">การปรับปรุงที่วางแผนไว้และข้อพิจารณาด้านการขยายระบบ</p>
+
+                <div class="split-layout" style="margin-top: 24px;">
+                    <div class="roadmap-timeline stagger">
+                        <div class="roadmap-item">
+                            <div class="roadmap-phase">ระยะที่ 1 &mdash; ปรับปรุง</div>
+                            <div class="roadmap-title">การแจ้งเตือนทางอีเมล</div>
+                            <div class="roadmap-desc">แจ้งเตือนอีเมลสำหรับการมอบหมายเคส เปลี่ยนสถานะ และแจ้งเตือนความปลอดภัย เชื่อมต่อกับ SMTP หรือบริการเช่น SendGrid</div>
+                        </div>
+                        <div class="roadmap-item">
+                            <div class="roadmap-phase">ระยะที่ 2 &mdash; อัจฉริยะ</div>
+                            <div class="roadmap-title">การจัดส่งเคสด้วย AI</div>
+                            <div class="roadmap-desc">Machine Learning สำหรับการจำแนกความรุนแรงเคสอัตโนมัติ และการมอบหมาย Worker อัจฉริยะตามความเชี่ยวชาญและภาระงาน</div>
+                        </div>
+                        <div class="roadmap-item">
+                            <div class="roadmap-phase">ระยะที่ 3 &mdash; บูรณาการ</div>
+                            <div class="roadmap-title">เชื่อมต่อ SIEM &amp; เครื่องมือภายนอก</div>
+                            <div class="roadmap-desc">เชื่อมต่อ API กับ Splunk, ELK Stack และเครื่องมือด้านความปลอดภัยภายนอก สำหรับสร้างเคสอัตโนมัติจากภัยคุกคามที่ตรวจพบ</div>
+                        </div>
+                        <div class="roadmap-item">
+                            <div class="roadmap-phase">ระยะที่ 4 &mdash; ขยาย</div>
+                            <div class="roadmap-title">Multi-Tenant &amp; แอปมือถือ</div>
+                            <div class="roadmap-desc">รองรับหลายองค์กรในการติดตั้งเดียว แอปพลิเคชันมือถือแบบ Native สำหรับการจัดการเคสระหว่างเดินทาง</div>
+                        </div>
+                    </div>
+
+                    <div class="stagger">
+                        <div class="card" style="margin-bottom:16px;">
+                            <div class="card-icon teal">&#x1F4C8;</div>
+                            <div class="card-title">พร้อมขยายระบบ</div>
+                            <div class="card-desc">
+                                <ul class="feature-list" style="margin-top:8px;">
+                                    <li>Kubernetes HPA สำหรับ Auto-scaling</li>
+                                    <li>Horizontal Pod Scaling ตาม CPU/Memory</li>
+                                    <li>Database Connection Pooling ผ่าน Prisma</li>
+                                    <li>Gzip Compression ลดขนาด Payload ~70-90%</li>
+                                    <li>Smart Polling ลดภาระเซิร์ฟเวอร์</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon purple">&#x1F52E;</div>
+                            <div class="card-title">ข้อได้เปรียบด้านสถาปัตยกรรม</div>
+                            <div class="card-desc">
+                                <ul class="feature-list" style="margin-top:8px;">
+                                    <li>DB คู่สามารถขยายแยกอิสระได้</li>
+                                    <li>Docker Container สำหรับการติดตั้งง่าย</li>
+                                    <li>Backend แบบ Stateless &mdash; Node ใดก็รองรับ Request ได้</li>
+                                    <li>WebSocket พร้อมตรรกะการเชื่อมต่อใหม่</li>
+                                    <li>ซอร์สโค้ดเต็ม &mdash; ไม่ผูกกับผู้ขาย</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 14: CONCLUSION ═══════════ -->
+        <section class="slide" data-slide="13">
+            <div class="slide-inner">
+                <div class="slide-label">// 13</div>
+                <h2 class="slide-title">ประเด็น<span class="gradient-text">สำคัญ</span></h2>
+
+                <div class="card-grid cols-2 stagger" style="margin-top: 28px;">
+                    <div class="card" style="border-left: 3px solid var(--accent);">
+                        <div class="card-title" style="font-size:17px;">ออกแบบเฉพาะสำหรับ SOC</div>
+                        <div class="card-desc">Lumetria ไม่ใช่เครื่องมือจัดการโปรเจกต์ทั่วไป &mdash; ออกแบบมาเฉพาะสำหรับ Workflow ของ Security Operations Center พร้อมวงจรชีวิตเคส การติดตามความรุนแรง และข้อกำหนดหลักฐานการทำงานตั้งแต่เริ่มต้น</div>
+                    </div>
+                    <div class="card" style="border-left: 3px solid var(--accent-2);">
+                        <div class="card-title" style="font-size:17px;">สถาปัตยกรรมที่เน้นความปลอดภัย</div>
+                        <div class="card-desc">การแยกฐานข้อมูลคู่, TOTP 2FA, Device Fingerprinting, การยืนยันตัวตนตามความเสี่ยง, การตรวจจับ Impossible Travel และ Audit Logging ครบถ้วน รับประกันความปลอดภัยระดับองค์กร</div>
+                    </div>
+                    <div class="card" style="border-left: 3px solid var(--accent-4);">
+                        <div class="card-title" style="font-size:17px;">เสริมพลังทีม</div>
+                        <div class="card-desc">Gamification ผ่านระบบคะแนนและระดับช่วยเพิ่มการมีส่วนร่วม Radar Chart ประสิทธิภาพและอันดับกระดานผู้นำให้ความมองเห็นและแรงจูงใจสำหรับทั้งทีม</div>
+                    </div>
+                    <div class="card" style="border-left: 3px solid var(--accent-3);">
+                        <div class="card-title" style="font-size:17px;">พร้อมใช้งานจริง</div>
+                        <div class="card-desc">การติดตั้ง Docker + Kubernetes, อัปเดตเรียลไทม์ผ่าน WebSocket, Smart Caching, Gzip Compression และ Horizontal Scaling ทำให้ Lumetria พร้อมสำหรับการใช้งานจริง</div>
+                    </div>
+                </div>
+
+                <div class="diagram-container stagger" style="margin-top: 24px; text-align:center;">
+                    <div style="font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 8px;">
+                        <span class="gradient-text">Lumetria</span> เปลี่ยนแปลงการปฏิบัติการ SOC
+                    </div>
+                    <div style="font-size: 14px; color: var(--text-secondary); max-width: 600px; margin: 0 auto; line-height: 1.7;">
+                        จาก Spreadsheet ที่วุ่นวายและเครื่องมือที่กระจัดกระจาย สู่ศูนย์บัญชาการที่รวมเป็นหนึ่ง ปลอดภัย และอัจฉริยะ ที่เสริมพลังให้สมาชิกทุกคนทำงานได้ดีที่สุด
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ SLIDE 15: Q&A ═══════════ -->
+        <section class="slide" data-slide="14">
+            <div class="slide-inner qa-center">
+                <div class="qa-icon">&#x1F4AC;</div>
+                <h2 class="qa-thankyou"><span class="gradient-text">ขอบคุณครับ</span></h2>
+                <p class="slide-subtitle" style="text-align:center; max-width:500px;">คำถาม ข้อเสนอแนะ หรือการสนทนา &mdash; มาพูดคุยเกี่ยวกับ Lumetria กัน</p>
+                <div class="contact-links stagger" style="margin-top: 32px;">
+                    <div class="contact-link">&#x1F4CB; LUMETRIA</div>
+                    <div class="contact-link">&#x1F510; ระบบจัดการเคส SOC</div>
+                    <div class="contact-link">&#x26A1; ทำงานร่วมกันเรียลไทม์</div>
+                </div>
+                <div style="margin-top:40px; opacity:0;">
+                    <div class="qa-built-with" style="font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); letter-spacing: 0.1em;">
+                        สร้างด้วย React + Express + PostgreSQL + Docker
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM BAR -->
+    <footer class="bottom-bar">
+        <div class="key-hint"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> or <kbd>Space</kbd></div>
+        <button class="nav-btn" id="prevBtn" onclick="prevSlide()" disabled>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+        <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="progressBar" style="width: 6.67%"></div>
+        </div>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+        <div class="key-hint"><kbd>F</kbd> เต็มจอ</div>
+    </footer>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════
+        // PRESENTATION ENGINE
+        // ═══════════════════════════════════════════════════════════
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        let isTransitioning = false;
+
+        document.getElementById('totalSlides').textContent = String(totalSlides).padStart(2, '0');
+
+        // Build timeline
+        const timeline = document.getElementById('timeline');
+        const slideLabels = [
+            'หน้าแรก', 'Lumetria คืออะไร', 'ทำไมถึงสำคัญ', 'แก้ปัญหาอะไร',
+            'โซลูชัน', 'แผนภาพยูสเคส', 'บทบาท', 'เปรียบเทียบ',
+            'เทคโนโลยี', 'สถาปัตยกรรม', 'ความปลอดภัย', 'สาธิต',
+            'แผนอนาคต', 'สรุป', 'ถาม-ตอบ'
+        ];
+
+        slideLabels.forEach((label, i) => {
+            if (i > 0) {
+                const line = document.createElement('div');
+                line.className = 'timeline-line';
+                timeline.appendChild(line);
+            }
+            const dot = document.createElement('div');
+            dot.className = 'timeline-dot' + (i === 0 ? ' active' : '');
+            dot.setAttribute('data-label', label);
+            dot.addEventListener('click', () => goToSlide(i));
+            timeline.appendChild(dot);
+        });
+
+        function resetSlideAnimations(slide) {
+            const animated = slide.querySelectorAll(
+                '.slide-label, .slide-title, .slide-subtitle, .stagger > *, ' +
+                '.title-logo, .title-tagline, .title-meta, .title-decoration, .qa-icon'
+            );
+            animated.forEach(el => {
+                el.style.animation = 'none';
+                el.style.opacity = '0';
+                el.style.transform = '';
+            });
+            slide.getBoundingClientRect(); // force reflow
+            animated.forEach(el => {
+                el.style.animation = '';
+                el.style.opacity = '';
+            });
+        }
+
+        function goToSlide(index) {
+            if (index === currentSlide || isTransitioning) return;
+            isTransitioning = true;
+
+            const fromIndex = currentSlide;
+            const direction = index > currentSlide ? 'down' : 'up';
+            const outgoing = slides[fromIndex];
+            const incoming = slides[index];
+
+            // Exit current slide
+            outgoing.classList.remove('active');
+            if (direction === 'down') {
+                outgoing.classList.add('exit-up');
+                setTimeout(() => outgoing.classList.remove('exit-up'), 700);
+            }
+
+            // Update timeline dots
+            const dots = document.querySelectorAll('.timeline-dot');
+            dots[fromIndex].classList.remove('active');
+            dots[fromIndex].classList.add('visited');
+            dots[index].classList.add('active');
+
+            currentSlide = index;
+
+            // Reset animations on incoming slide, then show it
+            resetSlideAnimations(incoming);
+            setTimeout(() => {
+                incoming.classList.add('active');
+                incoming.scrollTop = 0;
+                isTransitioning = false;
+            }, 100);
+
+            // Update UI
+            document.getElementById('currentSlide').textContent = String(currentSlide + 1).padStart(2, '0');
+            document.getElementById('progressBar').style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+
+            // Animate built-with text on last slide
+            if (currentSlide === totalSlides - 1) {
+                const builtWith = document.querySelector('.qa-built-with');
+                if (builtWith) {
+                    setTimeout(() => {
+                        builtWith.parentElement.style.opacity = '1';
+                        builtWith.parentElement.style.transition = 'opacity 0.5s';
+                    }, 800);
+                }
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) goToSlide(currentSlide - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                goToSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                goToSlide(totalSlides - 1);
+            } else if (e.key === 'f' || e.key === 'F') {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+        });
+
+        // Mouse wheel navigation (debounced)
+        let wheelTimeout = null;
+        document.addEventListener('wheel', (e) => {
+            const activeSlide = document.querySelector('.slide.active');
+            if (activeSlide && activeSlide.scrollHeight > activeSlide.clientHeight) {
+                const atTop = activeSlide.scrollTop <= 0;
+                const atBottom = activeSlide.scrollTop + activeSlide.clientHeight >= activeSlide.scrollHeight - 5;
+                if ((e.deltaY < 0 && !atTop) || (e.deltaY > 0 && !atBottom)) return;
+            }
+
+            if (wheelTimeout) return;
+            wheelTimeout = setTimeout(() => {
+                wheelTimeout = null;
+            }, 800);
+
+            if (e.deltaY > 0) nextSlide();
+            else if (e.deltaY < 0) prevSlide();
+        }, {
+            passive: true
+        });
+
+        // Touch navigation
+        let touchStartY = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        });
+        document.addEventListener('touchend', (e) => {
+            const diff = touchStartY - e.changedTouches[0].clientY;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) nextSlide();
+                else prevSlide();
+            }
+        });
+
+        // Role tabs
+        document.querySelectorAll('.role-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.role-panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('panel-' + tab.dataset.role).classList.add('active');
+            });
+        });
+    </script>
+
+</body>
+
+</html>
